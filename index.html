@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анонимайзер — безопасный ИИ для финансов, аудита и бухгалтерии (100% офлайн)</title>
+<meta name="description" content="Локальная корпоративная программа для обезличивания Excel-моделей с формулами, Word, PDF и писем перед загрузкой в ИИ и обратного восстановления ответа. 0 байт в сеть. Windows, macOS, Astra Linux, РЕД ОС.">
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg2: #11182c;
+    --card: #161f38;
+    --card-border: #263354;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --accent2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #f43f5e;
+    --code-bg: #0c1326;
+    --radius: 14px;
+    --maxw: 1120px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,.16), transparent 60%),
+                radial-gradient(900px 500px at 10% 10%, rgba(34,197,94,.09), transparent 55%),
+                var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11,16,32,.86); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; color: #fff; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, #38bdf8, #22c55e);
+    display: grid; place-items: center; font-weight: 800; color: #061220; font-size: 16px;
+  }
+  .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+  .nav-links a { color: var(--muted); transition: color .15s; }
+  .nav-links a:hover { color: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    border: 1px solid transparent; cursor: pointer; transition: all .15s;
+  }
+  .btn-primary { background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #051324; }
+  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-ghost { background: rgba(255,255,255,.04); border-color: var(--card-border); color: var(--text); }
+  .btn-ghost:hover { background: rgba(255,255,255,.09); }
+
+  /* Hero */
+  .hero { padding: 72px 0 56px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    background: rgba(56,189,248,.11); border: 1px solid rgba(56,189,248,.28); color: #bae6fd;
+  }
+  .pill.green { background: rgba(34,197,94,.11); border-color: rgba(34,197,94,.3); color: #bbf7d0; }
+  h1 {
+    font-size: clamp(32px, 4.6vw, 52px); line-height: 1.12; letter-spacing: -.025em;
+    max-width: 900px; margin-bottom: 20px; font-weight: 800;
+  }
+  .lead { font-size: clamp(16px, 1.8vw, 19px); color: var(--muted); max-width: 760px; margin-bottom: 30px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+  .cta-row .btn { padding: 14px 24px; font-size: 15.5px; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  }
+  .stat {
+    background: rgba(22,31,56,.75); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .stat-val { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .stat-val span { color: var(--accent2); }
+  .stat-lbl { font-size: 13px; color: var(--muted); }
+
+  /* Sections */
+  section { padding: 64px 0; }
+  .sec-title { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
+  .sec-sub { color: var(--muted); max-width: 720px; margin-bottom: 30px; font-size: 16px; }
+
+  /* Interactive Demo */
+  .demo-box {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden;
+  }
+  .demo-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 16px;
+    background: rgba(0,0,0,.22); border-bottom: 1px solid var(--card-border);
+  }
+  .tab-btn {
+    padding: 9px 15px; border-radius: 9px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.4); color: #fff; }
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .demo-col { padding: 22px 24px; }
+  .demo-col + .demo-col { border-left: 1px solid var(--card-border); background: rgba(12,19,38,.55); }
+  .col-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    margin-bottom: 14px; color: var(--muted);
+  }
+  .tag-red { color: #fda4af; }
+  .tag-green { color: #86efac; }
+  .code-sheet {
+    background: var(--code-bg); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-x: auto;
+  }
+  .hl-sec { background: rgba(244,63,94,.2); color: #fecdd3; padding: 1px 4px; border-radius: 4px; }
+  .hl-tok { background: rgba(34,197,94,.2); color: #bbf7d0; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+  .hl-frm { background: rgba(56,189,248,.18); color: #bae6fd; padding: 1px 4px; border-radius: 4px; }
+  .demo-foot {
+    padding: 14px 24px; border-top: 1px solid var(--card-border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 13.5px; color: var(--muted); background: rgba(0,0,0,.15);
+  }
+
+  /* Grid cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 22px;
+  }
+  .card h3 { font-size: 17px; margin-bottom: 8px; color: #fff; }
+  .card p { font-size: 14.5px; color: var(--muted); }
+  .card-icon {
+    width: 38px; height: 38px; border-radius: 10px; margin-bottom: 14px;
+    background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.25);
+    display: grid; place-items: center; font-size: 18px;
+  }
+
+  /* OS strip */
+  .os-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .os-card {
+    background: rgba(22,31,56,.6); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .os-card strong { display: block; font-size: 15.5px; margin-bottom: 6px; }
+  .os-card span { font-size: 13.5px; color: var(--muted); }
+
+  /* Pricing + Calculator */
+  .calc-wrap {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 26px; margin-bottom: 24px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; align-items: center;
+  }
+  .slider-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .slider-num { font-size: 28px; font-weight: 800; color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
+  .calc-out {
+    background: var(--code-bg); border: 1px solid rgba(56,189,248,.28); border-radius: 12px; padding: 18px 20px;
+  }
+  .calc-tier { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 700; }
+  .calc-price { font-size: 30px; font-weight: 800; margin: 4px 0; }
+  .calc-meta { font-size: 13.5px; color: var(--muted); }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .plan {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+    padding: 24px; display: flex; flex-direction: column;
+  }
+  .plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,.25), 0 18px 40px rgba(0,0,0,.35); }
+  .plan-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .plan-cap { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+  .plan-price { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .plan-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .plan ul { list-style: none; margin-bottom: 22px; flex: 1; }
+  .plan li { font-size: 14px; color: var(--text); padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+  .plan li::before { content: "✓ "; color: var(--accent2); font-weight: 700; }
+
+  /* Form */
+  .form-grid {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 30px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px;
+  }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 11px 13px; border-radius: 9px;
+    background: var(--code-bg); border: 1px solid var(--card-border);
+    color: #fff; font-size: 14.5px; font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .checks { display: flex; flex-wrap: wrap; gap: 12px; }
+  .checks label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--text); cursor: pointer; }
+  .status-msg {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; display: none;
+    background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.38); color: #dcfce7;
+  }
+
+  /* Partner banner */
+  .partner {
+    background: linear-gradient(135deg, rgba(56,189,248,.12), rgba(34,197,94,.1));
+    border: 1px solid rgba(56,189,248,.3); border-radius: 18px; padding: 28px 30px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  footer {
+    border-top: 1px solid rgba(255,255,255,.07); padding: 28px 0 42px;
+    color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .stats, .grid-3, .os-grid, .plans { grid-template-columns: 1fr 1fr; }
+    .demo-grid, .calc-wrap, .form-grid { grid-template-columns: 1fr; }
+    .demo-col + .demo-col { border-left: none; border-top: 1px solid var(--card-border); }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 560px) {
+    .stats, .grid-3, .grid-2, .os-grid, .plans { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <div class="brand-mark">А</div>
+      <span>Анонимайзер</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#demo">Как работает</a>
+      <a href="#infosec">Для ИТ и ИБ</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#partners">Партнёрам</a>
+    </nav>
+    <a class="btn btn-primary" href="#pilot">Пилот 14 дней</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="badge-row">
+        <span class="pill green">100% офлайн · 0 байт в сеть</span>
+        <span class="pill">Для финансов, аудита и бухгалтерии</span>
+        <span class="pill">Windows · macOS · Astra Linux · РЕД ОС</span>
+      </div>
+      <h1>Подключите ChatGPT, Claude и ИИ-агентов к финмоделям и ОСВ — без утечек и нарушения 152-ФЗ</h1>
+      <p class="lead">
+        Локальная коробочная программа за один клик скрывает юрлица, ФИО, ИНН, счета и договоры во всей папке проекта
+        (Excel с формулами, Word, PowerPoint, PDF, письма, сканы) — и так же в один клик возвращает реальные названия с падежами в ответ ИИ.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#pilot">Запросить пилот на 14 дней (с пакетом ИБ)</a>
+        <a class="btn btn-ghost" href="#demo">Посмотреть «До / После» на финмодели</a>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val"><span>0</span> байт</div>
+          <div class="stat-lbl">исходящего трафика; ключи и словари не покидают периметр компании</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">1,57 <span>млн</span></div>
+          <div class="stat-lbl">формул Excel проверено в полевых прогонах — 0 сломанных формул и графиков</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val"><span>3</span> сек</div>
+          <div class="stat-lbl">установка без прав администратора или тихая раскатка MSI через GPO</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val"><span>0</span> AGPL/GPL</div>
+          <div class="stat-lbl">коммерчески чистый стек (MIT/BSD/Apache), готов к проверке ИБ и Роспатенту</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <h2 class="sec-title">Качество аналитики ИИ не падает — меняются только секреты</h2>
+      <p class="sec-sub">
+        ИИ получает коды с ролями (<code style="color:#bae6fd">КЛИЕНТ_1</code>, <code style="color:#bae6fd">ЮРЛИЦО_ГРУППЫ_2</code>, <code style="color:#bae6fd">БАНК_1</code>),
+        целые формулы Excel и точные цифры — а при возврате ответа программа сама восстанавливает настоящие названия и падежи.
+      </p>
+      <div class="demo-box">
+        <div class="demo-tabs">
+          <button class="tab-btn active" data-tab="xlsx">1. Финмодель Excel (формулы целы)</button>
+          <button class="tab-btn" data-tab="pdf">2. Аудиторский отчёт + скан PDF</button>
+          <button class="tab-btn" data-tab="restore">3. Ответ ИИ → возврат с падежами</button>
+        </div>
+        <div class="demo-grid">
+          <div class="demo-col">
+            <div class="col-head"><span id="lbl-left">Исходный файл внутри компании</span><span class="tag-red">Секреты + ПДн</span></div>
+            <div class="code-sheet" id="code-left"></div>
+          </div>
+          <div class="demo-col">
+            <div class="col-head"><span id="lbl-right">Файл в папке «для_ИИ»</span><span class="tag-green">Безопасно для ИИ</span></div>
+            <div class="code-sheet" id="code-right"></div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <span id="demo-note">Все ссылки <code>SUMIFS</code>, именованные диапазоны, диаграммы и числовые значения сохранены без изменений.</span>
+          <span>Независимый <strong>leakcheck</strong>: <strong style="color:#86efac">0 остатков</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="infosec">
+    <div class="wrap">
+      <h2 class="sec-title">Почему ИТ и ИБ согласуют пилот за 15 минут</h2>
+      <p class="sec-sub">
+        В коробке сразу лежит папка <strong>«Для_ИТ_и_ИБ»</strong>: заполненная анкета безопасности, SBOM со всеми лицензиями,
+        скрипт проверки сетевой тишины и готовые шаблоны ЛНА под 152-ФЗ.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">🔒</div>
+          <h3>Физическая чистка скрытых каналов</h3>
+          <p>Убираем данные не только из текста: чистим кэши внешних связей и пути <code>UNC</code> в XML Office, <code>/StructTreeRoot</code>, <code>/PieceInfo</code>, <code>/XFA</code> и метаданные в PDF, закрашиваем сканы офлайн-OCR.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>Независимый контроль и карантин</h3>
+          <p>После обезличивания отдельный модуль <code>leakcheck</code> заново сканирует файл. При малейшем подозрении файл уходит в карантин — в папку «для ИИ» не попадёт ни один сомнительный документ.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📋</div>
+          <h3>Политики ИБ и SIEM-журнал</h3>
+          <p>Администратор фиксирует жёсткие правила в read-only <code>policy.json</code>, а программа пишет локальный аудит-лог <code>audit.jsonl</code> (кто, когда, SHA-256 до/после, статус — без самих секретов).</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Настройка под компанию за 5 минут</h3>
+          <p>Импорт справочника контрагентов, юрлиц и ОСВ из 1С (Excel/CSV) автоматически собирает единый корпоративный словарь на сетевой шаре (read-only для сотрудников).</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🤖</div>
+          <h3>Зеркало для ИИ-агентов</h3>
+          <p>Режим постоянной папки-зеркала для Claude Code, Codex, Cursor и корпоративных ИИ-агентов: инкрементальное обновление, файл правил <code>AGENTS.md</code> и возврат результатов одной кнопкой.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📄</div>
+          <h3>Готовая обёртка под 152-ФЗ</h3>
+          <p>Шаблон Приказа и Регламента обезличивания (метод введения идентификаторов + раздельное шифрованное хранение ключа AES-256-GCM) — экономит недели работы юристов и DPO.</p>
+        </div>
+      </div>
+
+      <div class="os-grid">
+        <div class="os-card">
+          <strong>Windows 10 / 11</strong>
+          <span>Переносной EXE (3 сек без прав админа) + MSI для GPO/SCCM, конвертация старых .xls/.doc/.ppt через MS Office COM, встроенный Windows OCR.</span>
+        </div>
+        <div class="os-card">
+          <strong>macOS (Apple Silicon / Intel)</strong>
+          <span>Локальное приложение + быстрое действие Finder, встроенный Apple Vision OCR, конвертация через LibreOffice.</span>
+        </div>
+        <div class="os-card">
+          <strong>Astra Linux · РЕД ОС · Ubuntu</strong>
+          <span>Поддержка отечественных ОС из коробки: LibreOffice headless, локальный OCR (RapidOCR / Tesseract), пакеты для корпоративной раскатки.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2 class="sec-title">Прозрачные корпоративные тарифы</h2>
+      <p class="sec-sub">
+        Офлайн-лицензия Ed25519 без серверов активации. Оплата по безналичному расчёту от ООО/ИП по счёту-оферте с закрывающими документами (ЭДО Диадок / СБИС).
+      </p>
+
+      <div class="calc-wrap">
+        <div>
+          <div class="slider-row">
+            <span style="font-weight:600">Сколько сотрудников работают с документами и ИИ?</span>
+            <span class="slider-num" id="pc-count">15 ПК</span>
+          </div>
+          <input type="range" id="pc-slider" min="1" max="100" value="15">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:6px;">
+            <span>1 ПК</span><span>10 ПК</span><span>30 ПК</span><span>100 ПК</span>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted); margin-top:14px;">
+            Для сравнения: собственный GPU-сервер под локальную LLM уровня Claude/GPT-5 стоит от <strong>3–5 млн ₽</strong> + штатный MLOps-инженер.
+          </p>
+        </div>
+        <div class="calc-out">
+          <div class="calc-tier" id="calc-tier">Тариф «Отдел»</div>
+          <div class="calc-price" id="calc-price">169 000 ₽ / год</div>
+          <div class="calc-meta" id="calc-meta">≈ 939 ₽ в месяц за сотрудника · 100% офлайн-лицензия на компанию</div>
+        </div>
+      </div>
+
+      <div class="plans">
+        <div class="plan">
+          <div class="plan-name">Команда</div>
+          <div class="plan-cap">До 10 рабочих мест · бухфирмы и финотделы</div>
+          <div class="plan-price">79 000 ₽</div>
+          <div class="plan-sub">в год · ≈ 658 ₽/мес за сотрудника</div>
+          <ul>
+            <li>Все ОС: Windows, macOS, Astra Linux / РЕД ОС</li>
+            <li>Профиль «Финансы и аудит» + 4 универсальных</li>
+            <li>Мастер импорта словаря из 1С / Excel</li>
+            <li>Зеркало для ИИ-агентов и чатов</li>
+            <li>Пакет документов «Для ИТ и ИБ» + ЛНА 152-ФЗ</li>
+          </ul>
+          <a class="btn btn-ghost" href="#pilot" data-select-plan="Команда (до 10 ПК)">Запросить пилот</a>
+        </div>
+
+        <div class="plan featured">
+          <div class="plan-name">Отдел / Аудиторская фирма</div>
+          <div class="plan-cap">До 30 рабочих мест · самый частый выбор</div>
+          <div class="plan-price">169 000 ₽</div>
+          <div class="plan-sub">в год · ≈ 469 ₽/мес за сотрудника</div>
+          <ul>
+            <li>Всё из тарифа «Команда»</li>
+            <li>Корпоративные политики ИБ (<code>policy.json</code>)</li>
+            <li>Журнал аудита <code>audit.jsonl</code> для SIEM</li>
+            <li>MSI-пакет для тихой раскатки через GPO</li>
+            <li>Приоритетный разбор обезличенных баг-репортов</li>
+          </ul>
+          <a class="btn btn-primary" href="#pilot" data-select-plan="Отдел (до 30 ПК)">Запросить пилот</a>
+        </div>
+
+        <div class="plan">
+          <div class="plan-name">Компания</div>
+          <div class="plan-cap">До 100 рабочих мест · средний бизнес и холдинги</div>
+          <div class="plan-price">320 000 ₽</div>
+          <div class="plan-sub">в год · ≈ 267 ₽/мес за сотрудника</div>
+          <ul>
+            <li>Всё из тарифа «Отдел»</li>
+            <li>Кастомный отраслевой профиль под учётную систему</li>
+            <li>Ранний доступ к On-Prem шлюзу (API / MCP)</li>
+            <li>Индивидуальная настройка шаблонов отчёта ИБ</li>
+            <li>Прямая линия обновлений и адаптации форматов</li>
+          </ul>
+          <a class="btn btn-ghost" href="#pilot" data-select-plan="Компания (до 100 ПК)">Запросить пилот</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pilot">
+    <div class="wrap">
+      <div class="form-grid">
+        <div>
+          <h2 class="sec-title">Запросить пилот на 14 дней</h2>
+          <p class="sec-sub" style="margin-bottom:20px;">
+            Пришлём полноценный 14-дневный Pilot Kit: установочный файл под ваши ОС, демо-финмодель Excel с формулами и папку <strong>«Для_ИТ_и_ИБ»</strong>.
+          </p>
+          <div class="card" style="background:rgba(12,19,38,.55);">
+            <h3>Что вы проверите за 15 минут</h3>
+            <p style="margin-top:8px;">
+              1. Прогоните 2–3 своих реальных файла Excel/PDF локально без интернета.<br>
+              2. Убедитесь, что все формулы целы, а в <code>leakcheck</code> — 0 остатков.<br>
+              3. Передадите папку <code>Для_ИТ_и_ИБ</code> безопасникам для формального согласования.
+            </p>
+          </div>
+          <div class="card" style="background:rgba(12,19,38,.55); margin-top:14px;">
+            <h3>Прямая связь с автором</h3>
+            <p style="margin-top:8px;">
+              Telegram: <a href="https://t.me/serwaksus" target="_blank" rel="noopener" style="color:#5eead4; font-weight:600;">@serwaksus</a><br>
+              Email: <a href="mailto:serwaksus@gmail.com" style="color:#5eead4; font-weight:600;">serwaksus@gmail.com</a><br>
+              <span style="font-size:13px; color:var(--muted);">Первым 3 командам — спецусловия раннего доступа (от 49 000 ₽/год или платный пилот в зачёт лицензии).</span>
+            </p>
+          </div>
+        </div>
+
+        <form id="pilot-form">
+          <div class="field">
+            <label for="f-name">Имя и должность</label>
+            <input id="f-name" required placeholder="Например: Алексей, финансовый директор">
+          </div>
+          <div class="field">
+            <label for="f-company">Компания (или ИНН)</label>
+            <input id="f-company" required placeholder="ООО «...» или 10-значный ИНН">
+          </div>
+          <div class="field">
+            <label for="f-contact">Куда прислать Pilot Kit (Telegram или рабочий Email)</label>
+            <input id="f-contact" required placeholder="@username или name@company.ru">
+          </div>
+          <div class="field">
+            <label for="f-plan">Ориентировочный объём</label>
+            <select id="f-plan">
+              <option>Команда (до 10 ПК)</option>
+              <option selected>Отдел (до 30 ПК)</option>
+              <option>Компания (до 100 ПК)</option>
+              <option>100+ ПК / нужен On-Prem API-шлюз</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Нужные операционные системы</label>
+            <div class="checks">
+              <label><input type="checkbox" name="os" value="Windows" checked> Windows</label>
+              <label><input type="checkbox" name="os" value="macOS"> macOS</label>
+              <label><input type="checkbox" name="os" value="Astra Linux / РЕД ОС"> Astra Linux / РЕД ОС</label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:14px;">Получить Pilot Kit на 14 дней</button>
+          <div class="status-msg" id="form-status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="partners" style="padding-top: 10px;">
+    <div class="wrap">
+      <div class="partner">
+        <div style="max-width:680px;">
+          <h3 style="font-size:21px; margin-bottom:6px;">Партнёрская программа для ИБ-консалтеров, 1С-франчайзи и ИИ-интеграторов</h3>
+          <p style="color:var(--muted); font-size:15px;">
+            Клиенты хотят внедрять ИИ, но упираются в 152-ФЗ и запрет службы безопасности?
+            Включайте «Анонимайзер» в свой стек внедрения и получайте <strong>25–30% комиссии</strong> с каждой годовой лицензии и продления.
+          </p>
+        </div>
+        <a class="btn btn-ghost" href="#pilot" data-select-plan="Партнёрство (1С / ИБ / ИИ)">Стать партнёром</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>© 2026 «Анонимайзер» · Локальное ПО для безопасной работы бизнеса с ИИ</div>
+  <div>100% офлайн · 0 AGPL/GPL · Связь: <a href="https://t.me/serwaksus" style="color:#5eead4;">@serwaksus</a> · <a href="mailto:serwaksus@gmail.com" style="color:#5eead4;">serwaksus@gmail.com</a></div>
+</footer>
+
+<script>
+const DEMOS = {
+  xlsx: {
+    leftTitle: 'Финмодель_2026.xlsx (исходник)',
+    rightTitle: 'Финмодель_2026.xlsx (в папке «для_ИИ»)',
+    left: `Лист: «Выручка_по_клиентам»
+A2: <span class="hl-sec">ООО «Север-Финанс»</span>   | ИНН: <span class="hl-sec">7728451900</span> | 128 450 000 ₽
+A3: <span class="hl-sec">АО «Вектор Аудит»</span>   | ИНН: <span class="hl-sec">5032148760</span> |  94 200 000 ₽
+A4: Куратор: <span class="hl-sec">Петрова Анна Сергеевна</span> (<span class="hl-sec">a.petrova@sever-fin.ru</span>)
+
+Ячейка C10 (формула):
+<span class="hl-frm">=SUMIFS('Реестр'!D2:D850,'Реестр'!A2:A850,"ООО «Север-Финанс»")</span>`,
+    right: `Лист: «Выручка_по_клиентам»
+A2: <span class="hl-tok">КЛИЕНТ_1</span>             | ИНН: <span class="hl-tok">ИНН_1</span>      | 128 450 000 ₽
+A3: <span class="hl-tok">КЛИЕНТ_2</span>             | ИНН: <span class="hl-tok">ИНН_2</span>      |  94 200 000 ₽
+A4: Куратор: <span class="hl-tok">ПЕРСОНА_1</span> (<span class="hl-tok">EMAIL_1</span>)
+
+Ячейка C10 (формула сохранена и пересчитывается!):
+<span class="hl-frm">=SUMIFS('Реестр'!D2:D850,'Реестр'!A2:A850,"КЛИЕНТ_1")</span>`,
+    note: 'Все 100% формул, перекрёстных ссылок, сводных диапазонов и графиков остаются рабочими. Числа точны до копейки.'
+  },
+  pdf: {
+    leftTitle: 'Акт_сверки_скан.pdf (текст + скан подписи + скрытый XMP)',
+    rightTitle: 'Акт_сверки_скан.pdf (физическая редакция + чистка дерева)',
+    left: `Текстовый слой:
+  Акт сверки расчётов с <span class="hl-sec">ООО «Север-Финанс»</span> (дог. № 412/26)
+  Подписант: <span class="hl-sec">Кузнецов Алексей Петрович</span>, тел. <span class="hl-sec">+7 (495) 700-11-22</span>
+
+Встроенная картинка-скан:
+  [печать и подпись: <span class="hl-sec">Петрова А.С., ООО «Север-Финанс»</span>]
+
+Скрытые теги PDF:
+  /Author: <span class="hl-sec">Кузнецов А.П.</span> | /PieceInfo: <span class="hl-sec">\\\\fs01\\Users\\kuznetsov.ap\\</span>`,
+    right: `Текстовый слой (исходные объекты физически удалены из потока):
+  Акт сверки расчётов с <span class="hl-tok">КЛИЕНТ_1</span> (дог. № 412/26)
+  Подписант: <span class="hl-tok">ПЕРСОНА_2</span>, тел. <span class="hl-tok">ТЕЛЕФОН_1</span>
+
+Встроенная картинка-скан (офлайн-OCR стёр пиксели под кодом):
+  [печать и подпись: <span class="hl-tok">ПЕРСОНА_1</span>, <span class="hl-tok">КЛИЕНТ_1</span>]
+
+Скрытые теги PDF:
+  /Info, /Metadata, /StructTreeRoot, /PieceInfo, /OpenAction — <strong>удалены</strong>`,
+    note: 'Текст не «замазан прямоугольником», а физически вырезан из PDF content stream; пиксели сканов переписаны in-place.'
+  },
+  restore: {
+    leftTitle: 'Ответ нейросети (скопирован из чата или файла агента)',
+    rightTitle: 'После 1 клика «Восстановить» (с морфологией и падежами)',
+    left: `По итогам аудита выявлено расхождение на 14,2 млн ₽ по <span class="hl-tok">КЛИЕНТУ_1</span>.
+Рекомендуем направить запрос <span class="hl-tok">ПЕРСОНЕ_1</span> и согласовать корректировку
+с <span class="hl-tok">ПЕРСОНОЙ_2</span> до закрытия квартала.
+
+Справка: маржинальность <span class="hl-tok">CLIENT_2</span> выросла на 3,4 п.п. г/г.`,
+    right: `По итогам аудита выявлено расхождение на 14,2 млн ₽ по <span class="hl-sec">ООО «Север-Финанс»</span>.
+Рекомендуем направить запрос <span class="hl-sec">Петровой Анне Сергеевне</span> и согласовать корректировку
+с <span class="hl-sec">Кузнецовым Алексеем Петровичем</span> до закрытия квартала.
+
+Справка: маржинальность <span class="hl-sec">АО «Вектор Аудит»</span> выросла на 3,4 п.п. г/г.`,
+    note: 'Понимает даже искажённые ИИ коды (CLIENT_2, КЛИЕНТУ_1, Персона 1) и сам склоняет ФИО с учётом пола.'
+  }
+};
+
+function renderDemo(key) {
+  const d = DEMOS[key];
+  document.getElementById('lbl-left').textContent = d.leftTitle;
+  document.getElementById('lbl-right').textContent = d.rightTitle;
+  document.getElementById('code-left').innerHTML = d.left;
+  document.getElementById('code-right').innerHTML = d.right;
+  document.getElementById('demo-note').innerHTML = d.note;
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDemo(btn.dataset.tab);
+  });
+});
+renderDemo('xlsx');
+
+const slider = document.getElementById('pc-slider');
+function updateCalc() {
+  const n = Number(slider.value);
+  document.getElementById('pc-count').textContent = n + ' ПК';
+  let tier, price;
+  if (n <= 10) { tier = 'Тариф «Команда» (до 10 ПК)'; price = 79000; }
+  else if (n <= 30) { tier = 'Тариф «Отдел» (до 30 ПК)'; price = 169000; }
+  else { tier = 'Тариф «Компания» (до 100 ПК)'; price = 320000; }
+  const perMonth = Math.round(price / 12 / n);
+  document.getElementById('calc-tier').textContent = tier;
+  document.getElementById('calc-price').textContent = price.toLocaleString('ru-RU') + ' ₽ / год';
+  document.getElementById('calc-meta').textContent = `≈ ${perMonth.toLocaleString('ru-RU')} ₽/мес за сотрудника · 100% офлайн-лицензия`;
+}
+slider.addEventListener('input', updateCalc);
+updateCalc();
+
+document.querySelectorAll('[data-select-plan]').forEach(el => {
+  el.addEventListener('click', () => {
+    const sel = document.getElementById('f-plan');
+    const val = el.dataset.selectPlan;
+    for (const opt of sel.options) {
+      if (opt.text.includes(val.split(' ')[0])) { sel.value = opt.value; break; }
+    }
+  });
+});
+
+document.getElementById('pilot-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const osList = [...document.querySelectorAll('input[name="os"]:checked')].map(x => x.value);
+  const payload = {
+    name: document.getElementById('f-name').value.trim(),
+    company: document.getElementById('f-company').value.trim(),
+    contact: document.getElementById('f-contact').value.trim(),
+    plan: document.getElementById('f-plan').value,
+    os: osList.join(', ') || 'Windows'
+  };
+  const summary = `Заявка на 14-дневный пилот «Анонимайзер»:\nИмя: ${payload.name}\nКомпания/ИНН: ${payload.company}\nКонтакт: ${payload.contact}\nТариф: ${payload.plan}\nОС: ${payload.os}`;
+  try { await navigator.clipboard.writeText(summary); } catch (_) {}
+  const tgUrl = `https://t.me/serwaksus?text=${encodeURIComponent(summary)}`;
+  const mailUrl = `mailto:serwaksus@gmail.com?subject=${encodeURIComponent('Заявка на пилот «Анонимайзер» — ' + payload.company)}&body=${encodeURIComponent(summary)}`;
+  const st = document.getElementById('form-status');
+  st.innerHTML = `
+    <div style="margin-bottom:10px;"><strong>Заявка сформирована и скопирована в буфер.</strong> Выберите удобный канал отправки — Pilot Kit и пакет «Для ИТ и ИБ» пришлём в течение рабочего дня:</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="${tgUrl}" target="_blank" rel="noopener" style="padding:10px 14px; font-size:14px;">Отправить в Telegram (@serwaksus)</a>
+      <a class="btn btn-ghost" href="${mailUrl}" style="padding:10px 14px; font-size:14px;">Отправить на serwaksus@gmail.com</a>
+    </div>
+  `;
+  st.style.display = 'block';
+});
+</script>
+</body>
+</html>
